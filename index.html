@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EEE 312 CBT Exam</title>
+<style>
+  body { font-family: Arial, sans-serif; margin:0; background:#141E30; color:#fff; }
+  main { max-width: 800px; margin:auto; padding:2rem; background: rgba(0,0,0,0.6); border-radius:10px; }
+  .timer { font-size:1.5rem; text-align:right; margin-bottom:1rem; }
+  .question { margin-bottom:1.5rem; }
+  .options button { display:block; margin:0.3rem 0; padding:0.5rem; width:100%; border-radius:5px; border:none; cursor:pointer; background:#1E90FF; color:#fff; }
+  .options button:hover { background:#63B8FF; }
+  .nav-buttons { display:flex; justify-content:space-between; margin-top:1rem; }
+  .nav-buttons button { padding:0.5rem 1rem; border:none; border-radius:5px; cursor:pointer; background:#00CED1; color:#000; font-weight:bold; }
+  .nav-buttons button:hover { background:#40E0D0; }
+  .red-alert { color:red; font-weight:bold; }
+</style>
+</head>
+<body>
+<main>
+  <div class="timer" id="timer">Time: 30:00</div>
+  <div id="questionContainer"></div>
+  <div class="nav-buttons">
+    <button id="prevBtn">Previous</button>
+    <button id="nextBtn">Next</button>
+  </div>
+  <div id="results" style="display:none; margin-top:2rem;">
+    <h2>Exam Completed!</h2>
+    <p id="scoreDisplay"></p>
+  </div>
+</main>
+
+<script>
+const questions = [
+  // SECTION 1: PN-Junction Fundamentals
+  {q:"What is a PN-junction diode made of?", options:["Two N-type materials","A P-type and an N-type material","Two P-type materials","A metal and an insulator"], answer:1},
+  {q:"How many operating conditions are there for a PN-junction diode?", options:["One","Two","Three","Four"], answer:2},
+  {q:"The term 'bias' in electronics refers to:", options:["The internal resistance","The application of external voltage","The temperature of the device","The doping concentration"], answer:1},
+  {q:"Which of these is a popular semiconductor material?", options:["Copper","Silicon","Gold","Iron"], answer:1},
+  {q:"In a P-type semiconductor, the majority carriers are:", options:["Electrons","Protons","Holes","Neutrons"], answer:2},
+  {q:"To create an N-type semiconductor, which element is added to intrinsic Silicon?", options:["Trivalent","Pentavalent","Tetravalent","Noble gas"], answer:1},
+  {q:"Minority charge carriers in both N-type and P-type materials depend on:", options:["External voltage","Doping level","Temperature","Surface area"], answer:2},
+  {q:"Which of the following is a trivalent impurity?", options:["Arsenic","Boron","Phosphorus","Antimony"], answer:1},
+  {q:"Diffusion current is caused by:", options:["External electric field","Concentration gradient","Magnetic fields","Gravity"], answer:1},
+  {q:"The region with no mobile charge carriers near the junction is called the:", options:["Conductive region","Active region","Depletion region","Saturation region"], answer:2},
+  // SECTION 2: Junction Dynamics & Barrier Potential
+  {q:"Immobile negative ions in P-type material are called:", options:["Donor ions","Acceptor ions","Cations","Free electrons"], answer:1},
+  {q:"The movement of majority carriers across the junction results in:", options:["Drift current","Diffusion current","Leakage current","Eddy current"], answer:1},
+  {q:"What is the direction of the electric field in the depletion region?", options:["From P to N","From N to P","Circular","Upwards"], answer:1},
+  {q:"Which process causes immobile ions to 'surface out' or become uncovered?", options:["Ionization","Recombination","Oxidation","Evaporation"], answer:1},
+  {q:"The barrier potential for Silicon (Si) is typically:", options:["0.3 V","0.7 V","1.1 V","5.0 V"], answer:1},
+  {q:"Drift current is caused by the movement of:", options:["Majority carriers","Minority carriers","Immobile ions","Neutrons"], answer:1},
+  {q:"Under steady-state conditions in an open-circuited diode, the net current is:", options:["Infinite","Equal to diffusion current","Zero","Equal to drift current"], answer:2},
+  {q:"The formula V_T = KT/e represents:", options:["Barrier potential","Thermal voltage","Breakdown voltage","Supply voltage"], answer:1},
+  {q:"Thermal voltage (V_T) at room temperature is approximately:", options:["26 mV","700 mV","1 V","0.3 V"], answer:0},
+  {q:"The width of the depletion region (W_d) depends on:", options:["Only N_A","Only N_D","Both N_A, N_D, and V_b","Only the battery size"], answer:2},
+  // SECTION 3: Bipolar Junction Transistor (BJT) Intro
+  {q:"Who invented the BJT in 1946?", options:["Newton, Einstein, and Bohr","Bardeen, Brattain, and Shockley","Tesla and Edison","Kilby and Noyce"], answer:1},
+  {q:"The BJT replaced the use of:", options:["Microchips","Bulky vacuum tubes","Copper wires","Resistors"], answer:1},
+  {q:"How many terminals does a BJT have?", options:["Two","Three","Four","Five"], answer:1},
+  {q:"The three terminals of a BJT are:", options:["Anode, Cathode, Gate","Emitter, Base, Collector","Source, Drain, Gate","Positive, Negative, Ground"], answer:1},
+  {q:"The two types of BJTs are:", options:["PNP and NPN","P-channel and N-channel","Active and Passive","Silicon and Germanium"], answer:0},
+  {q:"In terms of physical size, which region of the BJT is the largest?", options:["Emitter","Base","Collector","They are all equal"], answer:2},
+  {q:"Why is the collector region made larger?", options:["To look better","For better heat dissipation","To hold more electrons","To increase resistance"], answer:1},
+  {q:"Which region of the BJT is the most heavily doped?", options:["Collector","Base","Emitter","Junction"], answer:2},
+  {q:"Which region of the BJT is the thinnest and least doped?", options:["Emitter","Base","Collector","Depletion"], answer:1},
+  {q:"How many junctions does a BJT have?", options:["One","Two","Three","None"], answer:1},
+  // SECTION 4: BJT Operation & Characteristics
+  {q:"The J_1 junction in a BJT is the:", options:["Collector-Base junction","Emitter-Base junction","Emitter-Collector junction","Gate-Source junction"], answer:1},
+  {q:"A BJT is equivalent to two diodes connected:", options:["In series","In parallel","Back to back","End to end"], answer:2},
+  {q:"Why is the NPN transistor more popular than the PNP?", options:["It is cheaper","Mobility of electrons is higher than holes","It uses less power","It is smaller"], answer:1},
+  {q:"In the name 'Bipolar Junction Transistor', 'Bipolar' refers to:", options:["Having two poles (+ and -)","Two types of charge carriers (holes and electrons)","Operating in two directions","Having two junctions"], answer:1},
+  {q:"The doping concentration order in a BJT is:", options:["C > E > B","E > C > B","B > E > C","E > B > C"], answer:1},
+  {q:"The width order of BJT regions is:", options:["C > E > B","B > E > C","E > C > B","C > B > E"], answer:0},
+  {q:"What is the primary function of a BJT?", options:["To store energy","To rectify AC to DC","To amplify weak signals and switching","To measure voltage"], answer:2},
+  {q:"In an NPN transistor, the arrow on the symbol points:", options:["Inward towards the base","Outward from the emitter","Upward towards the collector","Nowhere"], answer:1},
+  {q:"In a PNP transistor, the arrow on the symbol points:", options:["Inward towards the base","Outward from the emitter","Downward","Left"], answer:0},
+  {q:"The J_2 junction in a BJT is the:", options:["Emitter-Base junction","Collector-Base junction","Emitter-Collector junction","Base-Gate junction"], answer:1},
+  // SECTION 5: Advanced Diodes & Carriers
+  {q:"What is the value of Boltzmann's constant (K)?", options:["1.6e-19 J/K","1.38e-23 J/K","8.85e-12 J/K","6.62e-34 J/K"], answer:1},
+  {q:"Absolute temperature (T) is measured in:", options:["Celsius","Fahrenheit","Kelvin","Rankine"], answer:2},
+  {q:"To convert Celsius to Kelvin, you add:", options:["100","273","32","460"], answer:1},
+  {q:"What happens to covalent bonds when temperature increases?", options:["They get stronger","They break and release electrons","They turn into ionic bonds","Nothing"], answer:1},
+  {q:"Which of the following is NOT a trivalent impurity?", options:["Boron","Aluminum","Phosphorus","Indium"], answer:2},
+  {q:"Germanium (Ge) has a barrier potential of approximately:", options:["0.7 V","0.3 V","1.5 V","0.1 V"], answer:1},
+  {q:"The process of adding impurities to a semiconductor is called:", options:["Diffusion","Doping","Recombination","Drift"], answer:1},
+  {q:"Electrical neutrality in a P-type material is maintained by:", options:["Holes only","Majority carriers and immobile ions","Electrons only","Battery voltage"], answer:1},
+  {q:"The depletion region is also known as the:", options:["Active layer","Space charge region","Neutral zone","Resistance band"], answer:1},
+  {q:"Diffusion current moves from:", options:["Low to high concentration","High to low concentration","Negative to positive terminal","Ground to VCC"], answer:1},
+  // SECTION 6: Formulas & Material Properties
+  {q:"The charge of an electron (e) is:", options:["1.6e-19 C","1.38e-23 C","9.1e-31 C","1.0 C"], answer:0},
+  {q:"Electrical permittivity (ε) is the product of:", options:["ε_r and ε_0","V and I","N_A and N_D","K and T"], answer:0},
+  {q:"Intrinsic carrier density is represented by:", options:["N_A","N_D","n_i","V_b"], answer:2},
+  {q:"The formula for V_b involves the natural log (ln) of:", options:["(N_A N_D / n_i^2)","(N_A + N_D)","(V_T/e)","(T / 273)"], answer:0},
+  {q:"Silicon has a dielectric constant (ε) of approximately:", options:["1.1244e-12 F/cm","1.04e-12 F/cm","8.85e-14 F/cm","1.6e-19 F/cm"], answer:1},
+  {q:"In the equation for W_d, what does 'q' represent?", options:["Quality factor","Electron charge","Heat","Quenching"], answer:1},
+  {q:"If N_A = 1e16 and N_D = 1e17 for Si at room temp, V_b is roughly:", options:["0.501 V","0.757 V","0.329 V","1.2 V"], answer:1},
+  {q:"The width of the depletion region is measured in:", options:["Volts","Amperes","Centimeters or Micrometers","Ohms"], answer:2},
+  {q:"Which impurity is pentavalent?", options:["Boron","Gallium","Antimony","Aluminum"], answer:2},
+  {q:"Drift current direction is:", options:["Same as diffusion","Opposite to diffusion","Perpendicular to diffusion","Random"], answer:1},
+  // SECTION 7: General Knowledge & Applications
+  {q:"A diode acts as a one-way valve for:", options:["Voltage","Current","Temperature","Pressure"], answer:1},
+  {q:"Which scientist was NOT part of the BJT invention team?", options:["Walter Brattain","William Shockley","John Bardeen","Albert Einstein"], answer:3},
+  {q:"The Base-Emitter junction must be ____ biased for the BJT to conduct.", options:["Reverse","Forward","Not","Indirectly"], answer:1},
+  {q:"The 'Barrier Potential' prevents:", options:["Only holes from moving","Only electrons from moving","Majority carriers from crossing","The battery from draining"], answer:2},
+  {q:"Intrinsic semiconductors are:", options:["Highly conductive","Pure semiconductors","Heavily doped","Insulators"], answer:1},
+  {q:"What is the symbol for Germanium?", options:["Gm","Ge","Gr","Gi"], answer:1},
+  {q:"The V_T value of 26mV is valid at:", options:["0 Kelvin","Room temperature (~27°C)","100°C","Boiling point"], answer:1},
+  {q:"In P-type material, immobile ions have what charge?", options:["Positive","Negative","Neutral","Variable"], answer:1},
+  {q:"A BJT can be used as a:", options:["Switch","Capacitor","Inductor","Transformer"], answer:0},
+  {q:"The formation of the depletion region creates a:", options:["Magnetic field","Electric field","Gravitational field","Vacuum"], answer:1}
+];
+
+let currentQuestion = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let timeLeft = 30 * 60;
+let timer;
+
+function showQuestion(){
+  const q = questions[currentQuestion];
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = `<div class='question'><h3>${currentQuestion+1}. ${q.q}</h3></div>`;
+  const opts = document.createElement('div'); opts.className='options';
+  q.options.forEach((opt, idx)=>{
+    const btn = document.createElement('button');
+    btn.textContent = `${String.fromCharCode(65+idx)}. ${opt}`;
+    btn.onclick = ()=>{ userAnswers[currentQuestion]=idx; highlightAnswer(); };
+    opts.appendChild(btn);
+  });
+  container.appendChild(opts);
+  highlightAnswer();
+}
+
+function highlightAnswer(){
+  document.querySelectorAll('.options button').forEach((btn,idx)=>{
+    btn.style.background = (userAnswers[currentQuestion]===idx)?'#FFD700':'#1E90FF';
+    btn.style.color = (userAnswers[currentQuestion]===idx)?'#000':'#fff';
+  });
+}
+
+function startTimer(){
+  timer = setInterval(()=>{
+    timeLeft--;
+    const m = Math.floor(timeLeft/60);
+    const s = timeLeft%60;
+    const t = document.getElementById('timer');
+    t.textContent = `Time: ${m}:${s<10?'0'+s:s}`;
+    if(timeLeft===300){ t.classList.add('red-alert'); }
+    if(timeLeft<=0){ clearInterval(timer); finishExam(); }
+  },1000);
+}
+
+function finishExam(){
+  clearInterval(timer);
+  document.getElementById('questionContainer').style.display='none';
+  document.getElementById('prevBtn').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  document.getElementById('results').style.display='block';
+  let score=0;
+  userAnswers.forEach((ans, idx)=>{ if(ans===questions[idx].answer) score++; });
+  document.getElementById('scoreDisplay').textContent = `Your score is ${score} / ${questions.length}`;
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if(currentQuestion<questions.length-1){ currentQuestion++; showQuestion(); }
+  else{ finishExam(); }
+});
+document.getElementById('prevBtn').addEventListener('click', ()=>{
+  if(currentQuestion>0){ currentQuestion--; showQuestion(); }
+});
+
+window.onload = ()=>{
+  showQuestion();
+  startTimer();
+};
+</script>
+</body>
+</html>
